@@ -20,7 +20,6 @@ Library/**
 # 当前这些配置包含 Linux 专属的 systemd、Guix、fcitx5 与设备路径。
 {{ if ne .chezmoi.os "linux" -}}
 .config/guix/**
-.config/kanata/**
 .config/systemd/**
 .local/share/fcitx5/**
 {{- end }}

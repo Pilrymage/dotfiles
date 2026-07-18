@@ -1,0 +1,13 @@
+[Unit]
+Description=Emacs daemon
+Documentation=info:emacs man:emacs(1) https://www.gnu.org/software/emacs/
+
+[Service]
+Type=simple
+Environment="PATH=%h/.config/guix/current/bin:%h/.guix-home/profile/bin:%h/.guix-profile/bin:%h/.local/bin:/run/current-system/profile/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=/usr/bin/env emacs --fg-daemon
+ExecStop=/usr/bin/env emacsclient --eval "(kill-emacs)"
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
