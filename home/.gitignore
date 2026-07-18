@@ -5,3 +5,6 @@ backgrounds/
 dot_config/obs-studio/
 dot_config/qBittorrent/
 dot_config/karabiner/automatic_backups/
+dot_config/shell/local.sh
+dot_config/fish/local.fish
+dot_config/powershell/Local.ps1

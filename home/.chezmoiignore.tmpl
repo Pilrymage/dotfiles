@@ -17,13 +17,10 @@ Library/**
 .config/navidrome/**
 .cabal/**
 .cpan/**
-.zshrc
 {{- end }}
 
 # 当前这些配置包含 Linux 专属的 systemd、Guix、fcitx5 与设备路径。
 {{ if ne .chezmoi.os "linux" -}}
-.bashrc
-.config/bash/**
 .config/guix/**
 .config/kanata/**
 .config/neofetch/**

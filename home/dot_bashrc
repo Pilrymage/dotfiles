@@ -1,7 +1,26 @@
-source $HOME/.config/bash/gentoo-color
-source $HOME/.config/bash/alias
-source $HOME/.config/bash/function
-source $HOME/.config/bash/bashrc
-source $HOME/.config/bash/localenv
+# Portable interactive Bash configuration.
+case $- in
+  *i*) ;;
+  *) return ;;
+esac
 
-eval "$(thefuck --alias)"
+shell_config_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}/shell
+for shell_config in env.sh aliases.sh functions.sh; do
+  [ -r "$shell_config_dir/$shell_config" ] && . "$shell_config_dir/$shell_config"
+done
+unset shell_config
+
+mkdir -p "$XDG_STATE_HOME/bash"
+HISTFILE="$XDG_STATE_HOME/bash/history"
+HISTSIZE=10000
+HISTFILESIZE=20000
+HISTCONTROL=ignoreboth:erasedups
+export HISTFILE HISTSIZE HISTFILESIZE HISTCONTROL
+
+shopt -s checkwinsize cmdhist histappend
+bind 'set completion-ignore-case on'
+
+if [ -r "$shell_config_dir/local.sh" ]; then
+  . "$shell_config_dir/local.sh"
+fi
+unset shell_config_dir

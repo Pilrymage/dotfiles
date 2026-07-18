@@ -2,7 +2,8 @@
 *.sh text eol=lf
 dot_bashrc text eol=lf
 dot_zshrc text eol=lf
-dot_config/bash/** text eol=lf
+dot_config/shell/** text eol=lf
+*.fish text eol=lf
 *.lua text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf
