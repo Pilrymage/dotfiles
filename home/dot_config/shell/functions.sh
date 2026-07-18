@@ -58,7 +58,11 @@ mkcd() {
 }
 
 proxy_on() {
-  local proxy_url="${1:-http://127.0.0.1:7897}"
+  local proxy_url="${1:-${LOCAL_PROXY_URL:-}}"
+  if [ -z "$proxy_url" ]; then
+    printf 'Usage: proxy_on <url> (or set LOCAL_PROXY_URL)\n' >&2
+    return 2
+  fi
   http_proxy=$proxy_url
   https_proxy=$proxy_url
   all_proxy=$proxy_url

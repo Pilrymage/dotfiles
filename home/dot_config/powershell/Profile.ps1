@@ -56,7 +56,11 @@ Remove-Variable scoopCurl -ErrorAction SilentlyContinue
 
 function Enable-LocalProxy {
     [CmdletBinding()]
-    param([string]$Uri = 'http://127.0.0.1:7897')
+    param([string]$Uri = $env:LOCAL_PROXY_URL)
+
+    if ([string]::IsNullOrWhiteSpace($Uri)) {
+        throw 'Usage: proxy_on <url> (or set LOCAL_PROXY_URL)'
+    }
 
     foreach ($name in @('http_proxy', 'https_proxy', 'all_proxy',
             'HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY')) {
