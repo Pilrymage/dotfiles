@@ -1,0 +1,13 @@
+(specifications->manifest
+ '("cmake"
+   "emacs"
+   "font-iosevka-term"
+   "font-lxgw-wenkai"
+   "fontconfig"
+   "git"
+   "git:gui"
+   "glibc-locales"
+   "graphviz"
+   "make"
+   "neovim"
+   "tealdeer"))
