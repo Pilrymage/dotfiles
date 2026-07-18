@@ -1,19 +1,154 @@
-* Pilrymage 的个人配置
+#+title: Pilrymage 的 chezmoi 配置
+#+startup: overview
 
-使用 chezmoi 管理的跨平台个人配置。稳定配置统一放在 =~/.config=，Windows、macOS 与 Linux 的应用入口由模板或符号链接连接到同一份配置。
+* 目标
 
-* 使用方法
-#+begin_src bash
-  chezmoi init git@github.com:Pilrymage/dotfiles.git
-  chezmoi diff
-  chezmoi apply
-  chezmoi add ~/.config/example # 只添加经过审查的目标
-  chezmoi git -- push origin main
+这个仓库保存个人的、稳定且可跨机器复用的配置。chezmoi 负责平台分流、
+路径适配和符号链接；更新频繁或体积较大的配置（例如 =.emacs.d=）仍由独立
+Git 仓库维护，这里只保留接入入口。
+
+维护时遵循以下原则：
+
+- 公共配置优先放在 =~/.config=，平台特有路径由 chezmoi 链接过去。
+- 仓库只保存声明式配置，不保存缓存、运行状态、设备序列号或项目路径。
+- 凭据通过环境变量或本机文件提供，不写入 Git。
+- 每个子系统单独提交，便于审阅、回退和跨机器排错。
+
+* 仓库结构
+
+chezmoi 源根由 =.chezmoiroot= 指向 =home/=：
+
+#+begin_example
+home/
+├── .chezmoi.toml.tmpl       # chezmoi 数据和外部仓库
+├── .chezmoiignore.tmpl      # Windows、macOS、Linux 平台分流
+├── dot_config/              # 跨平台 XDG 配置
+├── dot_local/               # Linux systemd 等本地数据
+├── AppData/                 # Windows 应用入口和符号链接
+├── Documents/               # Windows PowerShell 入口
+└── Library/                 # macOS 应用入口和符号链接
+#+end_example
+
+* 已管理的配置
+
+** 输入法：Rime
+
+- 以虎码官方方案 =tigress= 为唯一主方案。
+- 保留拼音反查所需的精简 =luna_pinyin= 词典入口。
+- 英文输入使用 Rime 的 ASCII 模式，不再捆绑大体积英文词库。
+- 已移除其他方案、Lua 扩展、OpenCC 附件、预编译语法模型和生成物。
+
+Rime 的公共源目录是 =~/.config/rime=，再分别链接到：
+
+| 平台    | 客户端目录                         |
+|---------+------------------------------------|
+| Windows | =%APPDATA%/Rime=                   |
+| macOS   | =~/Library/Rime=                   |
+| Linux   | =~/.local/share/fcitx5/rime=       |
+
+应用配置后，需要在对应输入法客户端中执行一次“重新部署”。
+
+** 编辑器：Neovim 与 IdeaVim
+
+- =mapping.vim= 是个人键位的唯一来源，Neovim 与 IdeaVim 共用。
+- Neovim 只保留基础选项和 [[https://lazy.folke.io/installation][lazy.nvim]] 插件引导。
+- 第三方插件仅保留 =vim-commentary= 与 =vim-sleuth=，版本由
+  =lazy-lock.json= 固定。
+
+第一次启动 Neovim 需要 Git 和网络来安装插件。LSP、补全、调试、文件树等
+功能不在这个稳定层中。
+
+** Shell
+
+| Shell                  | 组织方式                                      |
+|------------------------+-----------------------------------------------|
+| Bash / Zsh             | 共用 =shell/env.sh=、=aliases.sh=、=functions.sh= |
+| Fish                   | 原生 Fish 语法和独立函数                      |
+| Windows PowerShell     | 同时兼容 Windows PowerShell 与 PowerShell 7   |
+| macOS / Linux PowerShell | 使用 XDG 位置的同一份 PowerShell 配置       |
+
+PowerShell 会在相应模块存在时启用 PSReadLine、PSFzf 和 Scoop 补全，不会强制安装。
+以下本机覆盖文件不会被 Git 管理：
+
+- =~/.config/shell/local.sh=
+- =~/.config/fish/local.fish=
+- =~/.config/powershell/Local.ps1=
+
+代理函数 =proxy_on= 接受 URL 参数；也可以在上述本机覆盖文件中设置环境变量
+=LOCAL_PROXY_URL=。仓库不预设代理端口。
+
+** 播放器：mpv
+
+mpv 仅保留可移植的 =mpv.conf=、=input.conf= 和忽略规则，快捷键全部使用原生
+命令。仓库不再捆绑 uosc、字体、脚本源码或平台二进制文件。
+
+Windows 的 Scoop =portable_config= 和 macOS/Linux 的 XDG 目录都链接到同一
+份 =~/.config/mpv=。
+
+** 国内镜像源
+
+| 工具       | 当前来源 |
+|------------+----------|
+| Cabal      | [[https://mirrors.ustc.edu.cn/help/hackage.html][USTC Hackage]] |
+| CPAN       | [[https://mirrors.tuna.tsinghua.edu.cn/help/CPAN/][TUNA CPAN]] |
+| Stack      | [[https://mirrors.tuna.tsinghua.edu.cn/help/stackage/][TUNA Stackage]] |
+| GHCup      | [[https://mirrors.ustc.edu.cn/help/ghcup.html][USTC GHCup]] |
+| npm / Yarn | npmmirror |
+| Guix       | SJTU substitute server，频道仍跟随上游 |
+
+Windows 下 Cabal 和 Stack 的传统 AppData 位置会链接到 XDG 配置，避免维护两份。
+
+** 平台配置
+
+- Windows：Windows Terminal、WSL、PowerShell、Scoop 应用入口。
+- macOS：Karabiner-Elements、LinearMouse、Navidrome。
+- Linux：Guix、fcitx5、systemd 用户服务。
+- 跨平台：Alacritty、Kanata、Neovim、mpv、Rime 和 Shell。
+
+Kanata 使用自动键盘设备检测，不记录机器设备路径。Emacs systemd 用户服务
+默认不自动启用；需要时执行：
+
+#+begin_src sh
+systemctl --user enable --now emacs.service
 #+end_src
-* 内容
-1. =~/.emacs.d= 由 chezmoi external 引用独立 Git 仓库。
-2. Rime、mpv、Neovim 与 PowerShell 等使用 =~/.config= 作为稳定配置源。
-3. Windows、macOS、Linux 专属入口由 =.chezmoiignore.tmpl= 隔离。
-4. 国内软件镜像及工具配置。
 
-目录布局、秘密注入方式和本机配置纳入范围见 [[file:STRUCTURE.md][STRUCTURE.md]]。
+Navidrome 默认使用 =~/Music= 和 =~/.local/share/navidrome=。可选集成通过以下
+环境变量开启：
+
+- =ND_LASTFM_APIKEY= 与 =ND_LASTFM_SECRET=
+- =ND_SPOTIFY_ID= 与 =ND_SPOTIFY_SECRET=
+
+只有一组变量同时存在时，对应集成才会启用。
+
+* 使用
+
+首次初始化：
+
+#+begin_src sh
+chezmoi init --apply git@github.com:Pilrymage/dotfiles.git
+#+end_src
+
+日常查看和应用改动：
+
+#+begin_src sh
+chezmoi diff
+chezmoi apply
+#+end_src
+
+提交后可通过 chezmoi 调用 Git：
+
+#+begin_src sh
+chezmoi git -- push origin main
+#+end_src
+
+* 不纳入仓库的内容
+
+- API key、密码、令牌和私有主机地址。
+- Rime 构建产物、应用缓存、日志、最近文件和自动发现的设备列表。
+- Agda 等工具的项目路径，以及 Wireshark 的会话状态。
+- 活跃且重量级的独立配置仓库；当前 =.emacs.d= 由
+  =.chezmoi.toml.tmpl= 中的 external 声明接入。
+- 含有明显机器身份或私人数据、尚未整理为稳定层的配置。
+
+新增配置前，应先确认它能在目标平台重复部署、没有明文凭据，并且确实属于
+长期稳定的个人默认值。

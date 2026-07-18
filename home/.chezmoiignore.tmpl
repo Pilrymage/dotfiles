@@ -17,7 +17,7 @@ Library/**
 .config/navidrome/**
 {{- end }}
 
-# 当前这些配置包含 Linux 专属的 systemd、Guix、fcitx5 与设备路径。
+# Linux 专属的 systemd、Guix 与 fcitx5 入口。
 {{ if ne .chezmoi.os "linux" -}}
 .config/guix/**
 .config/systemd/**
