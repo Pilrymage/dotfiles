@@ -1,0 +1,5 @@
+{
+  "lazy.nvim": { "branch": "stable", "commit": "332b4cbc8bf61589b6ff58ce42fca80173154669" },
+  "vim-commentary": { "branch": "master", "commit": "64a654ef4a20db1727938338310209b6a63f60c9" },
+  "vim-sleuth": { "branch": "master", "commit": "be69bff86754b1aa5adcbb527d7fcd1635a84080" }
+}
