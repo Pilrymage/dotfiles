@@ -1,9 +1,12 @@
 prepend:
+  - 'DOMAIN-SUFFIX,animebytes.tv,DIRECT'
+  # Campus network only: uncomment after verifying Google is reachable directly.
+  # GEOSITE uses Mihomo's local google domain collection (not a keyword match).
+  # - 'GEOSITE,google,DIRECT'
   - 'DOMAIN-SUFFIX,myanonamouse.net,DIRECT'
   - 'DOMAIN-SUFFIX,redacted.sh,DIRECT'
   - 'DOMAIN-SUFFIX,orpheus.network,DIRECT'
   - 'PROCESS-NAME,qbittorrent.exe,DIRECT'
   - 'DOMAIN-SUFFIX,jnu.edu.cn,DIRECT'
-append:
-  - 'DOMAIN,animebytes.tv,DIRECT'
+append: []
 delete: []
