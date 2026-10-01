@@ -1,0 +1,9 @@
+prepend:
+  - 'DOMAIN-SUFFIX,myanonamouse.net,DIRECT'
+  - 'DOMAIN-SUFFIX,redacted.sh,DIRECT'
+  - 'DOMAIN-SUFFIX,orpheus.network,DIRECT'
+  - 'PROCESS-NAME,qbittorrent.exe,DIRECT'
+  - 'DOMAIN-SUFFIX,jnu.edu.cn,DIRECT'
+append:
+  - 'DOMAIN,animebytes.tv,DIRECT'
+delete: []
