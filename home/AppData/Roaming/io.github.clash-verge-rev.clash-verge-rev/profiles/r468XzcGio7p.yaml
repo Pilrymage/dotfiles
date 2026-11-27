@@ -1,12 +1,58 @@
 prepend:
-  - 'DOMAIN-SUFFIX,animebytes.tv,DIRECT'
-  # Campus network only: uncomment after verifying Google is reachable directly.
-  # GEOSITE uses Mihomo's local google domain collection (not a keyword match).
-  # - 'GEOSITE,google,DIRECT'
-  - 'DOMAIN-SUFFIX,myanonamouse.net,DIRECT'
-  - 'DOMAIN-SUFFIX,redacted.sh,DIRECT'
-  - 'DOMAIN-SUFFIX,orpheus.network,DIRECT'
-  - 'PROCESS-NAME,qbittorrent.exe,DIRECT'
-  - 'DOMAIN-SUFFIX,jnu.edu.cn,DIRECT'
+# 2026-11-23: 自家域名直连（与 iOS Shadowrocket 保持一致），避免走机场节点、省流量
+- DOMAIN-SUFFIX,pilrymage.com,DIRECT
+- IP-CIDR,192.168.223.0/24,DIRECT,no-resolve
+# 2026-11-27: 删除全部 CLAUDE-FIXED 规则与对应分组（已不使用 Claude）。
+# 原先这 24 条把 anthropic/claude/sentry/datadog 等域名钉到 JP 节点，
+# 现在这些域名随订阅的通用规则落到 MATCH → ⚓️其他流量 → 🔰国外流量。
+- DOMAIN-SUFFIX,tail52418a.ts.net,TAILNET-DIRECT
+- IP-CIDR,100.64.0.0/10,TAILNET-DIRECT,no-resolve
+- DOMAIN,independent-deputy-miles-mounted.trycloudflare.com,DIRECT
+- DOMAIN-SUFFIX,oracle.com,DIRECT
+- DOMAIN-SUFFIX,oraclecloud.com,DIRECT
+- DOMAIN-SUFFIX,oracleinfinity.io,DIRECT
+- DOMAIN-SUFFIX,oracleimg.com,DIRECT
+- DOMAIN-SUFFIX,oci.oraclecloud.com,DIRECT
+- DOMAIN-SUFFIX,chatgpt.com,🚀台新日韩自动择优
+- DOMAIN-SUFFIX,openai.com,🚀台新日韩自动择优
+- DOMAIN-SUFFIX,oaistatic.com,🚀台新日韩自动择优
+- DOMAIN-SUFFIX,oaiusercontent.com,🚀台新日韩自动择优
+# YouTube：原 🎬Youtube 组已删，改并入 🔰国外流量。
+# 仍列在最前，避免被下面的 DOMAIN-KEYWORD,google 抢走（googleapis/gstatic 走 🔍Google）。
+- DOMAIN-SUFFIX,googlevideo.com,🔰国外流量
+- DOMAIN-SUFFIX,youtube.com,🔰国外流量
+- DOMAIN,youtubei.googleapis.com,🔰国外流量
+# Campus network only: uncomment after verifying Google is reachable directly.
+# GEOSITE uses Mihomo's local google domain collection (not a keyword match).
+# Must stay above the 🔍Google lines to take effect.
+# - 'GEOSITE,google,DIRECT'
+# Block QUIC / UDP 443 so Chromium / Antigravity won't drop packets or break during network jitter
+- AND,((NETWORK,udp),(DST-PORT,443)),REJECT
+# Google AI & Antigravity (Daily Cloud Code, Cloud AI Companion, Gemini, NotebookLM, AI Studio)
+- DOMAIN,daily-cloudcode-pa.googleapis.com,🔍Google
+- DOMAIN,cloudcode-pa.googleapis.com,🔍Google
+- DOMAIN,cloudaicompanion.googleapis.com,🔍Google
+- DOMAIN,aicode.googleapis.com,🔍Google
+- DOMAIN,generativelanguage.googleapis.com,🔍Google
+- DOMAIN,alkalimakersuite-pa.clients6.google.com,🔍Google
+- DOMAIN-SUFFIX,antigravity.google,🔍Google
+- DOMAIN-SUFFIX,google.com,🔍Google
+- DOMAIN-SUFFIX,googleapis.com,🔍Google
+- DOMAIN-SUFFIX,gstatic.com,🔍Google
+- DOMAIN-SUFFIX,recaptcha.net,🔍Google
+- DOMAIN-KEYWORD,google,🔍Google
+- DOMAIN-SUFFIX,animebytes.tv,DIRECT
+- DOMAIN-SUFFIX,myanonamouse.net,MAM-FIXED
+- DOMAIN-SUFFIX,redacted.sh,DIRECT
+- DOMAIN-SUFFIX,orpheus.network,DIRECT
+- DOMAIN-SUFFIX,iptorrents.com,DIRECT
+- DOMAIN-SUFFIX,iptorrents.me,DIRECT
+- DOMAIN-SUFFIX,torrentleech.org,DIRECT
+- DOMAIN-SUFFIX,torrentleech.cc,DIRECT
+- DOMAIN-SUFFIX,torrentleech.me,DIRECT
+- DOMAIN-SUFFIX,tleechreload.org,DIRECT
+- DOMAIN-SUFFIX,tlgetin.cc,DIRECT
+- PROCESS-NAME,qbittorrent.exe,DIRECT
+- DOMAIN-SUFFIX,jnu.edu.cn,DIRECT
 append: []
 delete: []
