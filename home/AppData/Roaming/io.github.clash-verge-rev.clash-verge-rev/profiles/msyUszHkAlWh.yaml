@@ -1,0 +1,102 @@
+hosts:
+  api.telegram.org: 149.154.167.220
+
+# 2026-11-27：DNS 由 fake-ip 改为 redir-host，本地不再下发 198.18.x.x。
+#   - 关闭 DNS 覆写时，本文件的 dns 段就是最终生效值（Verge 不会补默认值）。
+#   - 注意：v2.5.5+ 对 dns 是「整体替换」语义，这里写出的字段会替换订阅里的同名段，
+#     所以订阅里原有的 default-nameserver / proxy-server-nameserver / use-hosts
+#     必须在这里重新写全，否则会回落到内置默认。
+#   - redir-host 下用 sniffer 按 SNI/Host 还原域名，否则路由规则会退化成按 IP 匹配。
+dns:
+  enable: true
+  listen: 0.0.0.0:53
+  enhanced-mode: redir-host
+  # 同时决定 TUN 网卡地址（mihomo 取此网段地址 + /30），见文件末尾 tun 段注释。
+  fake-ip-range: 10.99.0.1/30
+  use-hosts: true
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+    - 1.1.1.1
+  proxy-server-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+    - tcp://1.1.1.1
+    - https://1.1.1.1/dns-query
+    - 1.1.1.1
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+    - tcp://1.1.1.1
+    - https://1.1.1.1/dns-query
+    - 1.1.1.1
+  # redir-host 与 fake-ip 的关键差别：没有 fake-ip 兜底，nameserver 返回的污染 IP
+  # 会直接交给应用。实测 github.com 被投毒成 57.155.223.240 / 198.51.44.8。
+  # 因此必须用 fallback（走代理的加密 DNS）纠正被污染的结果：
+  #   命中 fallback-filter 的结果视为污染 -> 改用 fallback 的值。
+  # 注意 fallback 必须指定出口代理（#🔰国外流量），否则明文 UDP 到 1.1.1.1 一样被污染。
+  fallback:
+    - https://1.1.1.1/dns-query#🔰国外流量
+    - https://dns.google/dns-query#🔰国外流量
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+    ipcidr:
+      - 240.0.0.0/4
+      - 0.0.0.0/32
+      # 实测观察到的污染网段
+      - 198.51.44.0/24
+      - 198.51.45.0/24
+  # 局域网名字（mDNS 的 .local、路由器的 .lan）交给系统真实解析
+  fake-ip-filter:
+    - '+.local'
+    - '+.lan'
+  # 2026-11-27：移除全部 CLAUDE-FIXED 相关 nameserver-policy（22 条）。
+  # 这些策略把 anthropic/claude/sentry/datadog 等域名解析钉到 JP 节点，
+  # 配合已删除的 CLAUDE-FIXED 分组使用；现在随分组一并清理。
+  # 实测 mihomo -t 不校验 nameserver-policy 的代理组是否存在（静默通过），
+  # 但留着会指向不存在的组，运行时解析行为未定义，所以必须清掉。
+  nameserver-policy:
+    +.tail52418a.ts.net: 100.100.100.100#TAILNET-DIRECT
+
+# redir-host 模式下没有可用的 IP→域名映射表，必须靠嗅探找回域名。
+# override-destination: false —— 嗅探结果只用于选路，不改写实际连接目标，
+# 避免 TLS 握手里的真实 SNI 被 fake 目标覆盖。
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: false
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+
+# 2026-11-27：TUN 网卡地址已从 198.18.0.1/30 挪到 10.99.0.1/30。
+#   改的是本文件 dns.fake-ip-range: 10.99.0.1/30（见上方 dns 段）。
+#
+#   为什么不在 tun 段写 inet4-address：
+#   实测 mihomo v1.19.17 的 RawTun 结构里 Inet4Address 字段是被注释掉的
+#   （config/config.go），顶层 tun.inet4-address 会被**静默忽略**——
+#   写进去 mihomo -t 照样通过，但 GET /configs 仍返回 198.18.0.1/30，
+#   网卡地址也不变。TUN 的 IPv4 地址唯一来源是 dns.fake-ip-range：
+#   mihomo 取该网段首地址 + /30 作为网卡地址，次地址作为网关。
+#     fake-ip-range 198.18.0.1/16 -> 网卡 198.18.0.1/30、网关 198.18.0.2
+#     fake-ip-range 10.99.0.1/30  -> 网卡 10.99.0.1/30、网关 10.99.0.2
+#   redir-host 模式下 fake-ip-range 不参与实际分配，仅用于推导 TUN 地址，
+#   不会把 10.99 段当 fake-ip 下发。
+#
+#   注意：改 TUN 地址必须重启内核（热重载不重建网卡）；
+#   重启后若出现全网黑洞，把 tun 关再开一次重建网卡与路由即可。
+#
+#   冲突检查（2026-11-27 实测）：10.99.0.0/30 本机无占用，
+#   且不与 WSL 172.18.128/20、Hyper-V 172.27.80/20、VMware 192.168.142|214/24、
+#   Tailscale 100.64/10、物理网卡 172.23.96/23 重叠。
+
+# 2026-11-27：移除 claude-fixed-local（127.0.0.1:17898 → CLAUDE-FIXED）。
+# 该监听指向已删除的分组，留着等于一个永远失败的本地代理端口。
+# 若将来恢复，从 backup-group-cleanup-*/profiles_msyUszHkAlWh.yaml 取回。
+listeners: []
