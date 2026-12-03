@@ -1,9 +1,0 @@
-# Compile-only dependency used by the Tiger code reverse lookup.
-schema:
-  schema_id: luna_pinyin
-  name: 拼音反查（依赖方案）
-  version: "1.0"
-
-translator:
-  dictionary: luna_pinyin
-  enable_user_dict: false

@@ -2,3 +2,13 @@
     type = "git-repo"
     url = "git@github.com:Pilrymage/.emacs.d.git"
     refreshPeriod = "168h"
+
+# Rime 用户目录独立成库（https://github.com/Pilrymage/rime-inputs）。
+# 这里只负责「接线」：首次 apply 克隆，之后按 refreshPeriod 拉取。
+# 大词典走 Git LFS，克隆前需本机已装 git-lfs（git lfs install）。
+[".config/rime"]
+    type = "git-repo"
+    url = "git@github.com:Pilrymage/rime-inputs.git"
+    refreshPeriod = "168h"
+    # 本地分叉时宁可报错，也不要静默 merge 出一堆合并提交。
+    pull.args = ["--ff-only"]

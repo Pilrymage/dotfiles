@@ -1,8 +1,0 @@
-.DS_Store
-build/
-sync/
-*.userdb/
-installation.yaml
-user.yaml
-*.custom.yaml
-!default.custom.yaml
